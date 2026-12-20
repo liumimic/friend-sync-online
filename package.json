@@ -1,0 +1,13 @@
+{
+  "name": "friend-sync-online",
+  "version": "1.0.0",
+  "private": true,
+  "description": "6-dimension real-time two-player binary (This or That) friend compatibility web app with zero external npm dependencies.",
+  "scripts": {
+    "start": "node server/server.js",
+    "test": "node --test tests/server.test.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

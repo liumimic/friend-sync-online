@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>双人实时默契测试 · 二选一同频对战</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="bg-mesh" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <button type="button" class="brand" id="btn-home" aria-label="返回大厅">
+        <span class="brand-mark">VS</span>
+        <span class="brand-text">
+          <span class="brand-title">双人实时默契研究所</span>
+          <span class="brand-sub">6 维度二选一 · 在线同屏测默契</span>
+        </span>
+      </button>
+      <div id="top-room-badge" class="room-badge-top" style="display:none;">
+        <span class="live-dot"></span>
+        <span id="top-room-id">房间 ------</span>
+      </div>
+    </header>
+
+    <!-- 1. Lobby / Home View -->
+    <main id="view-home" class="view is-active">
+      <section class="card hero-banner">
+        <div class="hero-badge">⚡ 在线实时联机 · 48 道二选一 · 防偷看同步揭晓</div>
+        <h1 class="hero-title">拉上你的好朋友，<br /><span class="grad">同时二选一，看能对上几题！</span></h1>
+        <p class="hero-desc">
+          一人开房发链接，两人同时在线作答。横跨游戏、干饭、追番、日常、审美与灵魂默契 6 大维度，最终直接统计选一样的题数、6 维雷达图与高清长图战报。
+        </p>
+        <div class="dim-pill-row" id="home-dim-pills"></div>
+      </section>
+
+      <div class="lobby-grid">
+        <!-- Create Room -->
+        <section class="card card-compact">
+          <h2 class="section-heading">🏠 创建双人房间</h2>
+
+          <div class="field">
+            <label class="field-label" for="create-name">
+              <span>你的昵称</span>
+              <span class="field-hint">1–24 字</span>
+            </label>
+            <input type="text" class="input" id="create-name" maxlength="24" placeholder="例如：阿元 / 暴躁老哥" autocomplete="off" />
+          </div>
+
+          <div class="field">
+            <div class="field-label"><span>选择头像</span></div>
+            <div class="avatar-grid" id="create-avatars"></div>
+          </div>
+
+          <div class="field">
+            <div class="field-label"><span>答题节奏</span></div>
+            <div class="seg-row" id="pace-picker">
+              <button type="button" class="seg-btn is-selected" data-pace="sync">
+                <div class="seg-title">⚡ 逐题同步揭晓</div>
+                <div class="seg-sub">每题选完立刻看一样没</div>
+              </button>
+              <button type="button" class="seg-btn" data-pace="free">
+                <div class="seg-title">🚀 各自畅答</div>
+                <div class="seg-sub">互看进度，最后统一揭晓</div>
+              </button>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-label"><span>题目数量</span></div>
+            <div class="seg-row seg-row-3" id="count-picker">
+              <button type="button" class="seg-btn" data-count="quick">
+                <div class="seg-title">快速 18 题</div>
+                <div class="seg-sub">每维 3 题</div>
+              </button>
+              <button type="button" class="seg-btn is-selected" data-count="standard">
+                <div class="seg-title">标准 30 题</div>
+                <div class="seg-sub">每维 5 题</div>
+              </button>
+              <button type="button" class="seg-btn" data-count="full">
+                <div class="seg-title">极限 48 题</div>
+                <div class="seg-sub">全量 8 题</div>
+              </button>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-label">
+              <span>测试维度</span>
+              <span class="field-hint" id="create-count-hint">已选 6 维度 · 共 30 题</span>
+            </div>
+            <div class="dim-toggle-grid" id="create-dims"></div>
+          </div>
+
+          <div class="form-error" id="create-error"></div>
+          <button type="button" class="btn btn-primary btn-block" id="btn-create-room">✨ 创建房间并生成邀请链接</button>
+        </section>
+
+        <!-- Join Room -->
+        <section class="card card-compact">
+          <h2 class="section-heading">🔗 加入好友房间</h2>
+
+          <div class="field">
+            <label class="field-label" for="join-room-id">
+              <span>6 位房间号</span>
+              <span class="field-hint">或直接点好友发的链接</span>
+            </label>
+            <input type="text" class="input input-code" id="join-room-id" maxlength="6" placeholder="A7K9M2" autocomplete="off" />
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="join-name">
+              <span>你的昵称</span>
+              <span class="field-hint">让好友认出你</span>
+            </label>
+            <input type="text" class="input" id="join-name" maxlength="24" placeholder="例如：小周 / 干饭王" autocomplete="off" />
+          </div>
+
+          <div class="field">
+            <div class="field-label"><span>选择头像</span></div>
+            <div class="avatar-grid" id="join-avatars"></div>
+          </div>
+
+          <div class="form-error" id="join-error"></div>
+          <button type="button" class="btn btn-accent btn-block" id="btn-join-room">🚀 立即加入并开测</button>
+
+          <div class="advice-pill" style="margin-top:16px;">
+            💡 <strong>一个人想先试玩？</strong><br />
+            在左侧点「创建房间」后，等待室里提供<strong>「🤖 邀请陪测搭子」</strong>按钮，一个人也能立刻体验双人实时同频测试！
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- 2. Waiting Room View -->
+    <section id="view-waiting" class="view">
+      <div class="card waiting-card">
+        <div class="hero-badge">📡 房间已就绪 · 等待好友加入</div>
+        <h2 style="margin:0; font-size:24px; font-weight:900;">把邀请链接或房间号发给好友</h2>
+        <p style="margin:6px 0 0; font-size:13.5px; color:var(--ink-muted);" id="waiting-meta"></p>
+
+        <div class="room-code-box">
+          <span class="room-code-label">房间号</span>
+          <span class="room-code-value" id="waiting-room-code">------</span>
+        </div>
+
+        <div class="seats-row">
+          <div class="seat-card is-ready">
+            <div class="avatar-circle" id="wait-host-avatar"></div>
+            <div style="font-weight:800; font-size:15px;" id="wait-host-name">房主</div>
+            <div style="font-size:12px; color:var(--mint); font-weight:700;">● 已就绪</div>
+          </div>
+          <div class="vs-pill">VS</div>
+          <div class="seat-card is-waiting">
+            <div class="avatar-circle" style="background:var(--surface-soft); color:var(--ink-soft);">?</div>
+            <div style="font-weight:800; font-size:15px; color:var(--ink-muted);">等待好友加入…</div>
+            <div style="font-size:12px; color:var(--ink-soft);">好友进房后自动开始</div>
+          </div>
+        </div>
+
+        <div class="waiting-actions">
+          <button type="button" class="btn btn-primary" id="btn-copy-invite">🔗 复制邀请链接</button>
+          <button type="button" class="btn btn-secondary" id="btn-copy-room-code">📋 复制房间号</button>
+          <button type="button" class="btn btn-accent" id="btn-add-bot">🤖 邀请陪测搭子试玩</button>
+        </div>
+        <div style="margin-top:14px;">
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-leave-waiting">退出房间</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Live Quiz View -->
+    <section id="view-quiz" class="view">
+      <div class="players-hud">
+        <div class="hud-player">
+          <div class="avatar-circle avatar-sm" id="hud-me-avatar"></div>
+          <div style="min-width:0;">
+            <div class="hud-name" id="hud-me-name">我</div>
+            <div class="hud-status" id="hud-me-status">作答中…</div>
+          </div>
+        </div>
+        <div class="hud-center">
+          <div class="dim-badge" id="quiz-dim-badge">🎮 游戏魂</div>
+          <div class="progress-counter" id="quiz-counter">1 / 30</div>
+        </div>
+        <div class="hud-player right">
+          <div class="avatar-circle avatar-sm" id="hud-partner-avatar"></div>
+          <div style="min-width:0;">
+            <div class="hud-name" id="hud-partner-name">好友</div>
+            <div class="hud-status" id="hud-partner-status">思考中…</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" id="quiz-card">
+        <div class="progress-track">
+          <div class="progress-fill" id="quiz-progress-fill" style="width: 3%;"></div>
+        </div>
+
+        <div id="quiz-question-stage">
+          <h2 class="question-prompt" id="quiz-prompt"></h2>
+
+          <div class="binary-arena">
+            <button type="button" class="choice-card" id="choice-0" data-choice="0">
+              <span class="choice-kbd">A / ←</span>
+              <span class="choice-emoji" id="choice-0-emoji"></span>
+              <span class="choice-label" id="choice-0-label"></span>
+              <span class="choice-tag" id="choice-0-tag"></span>
+              <div class="choice-picks" id="choice-0-picks"></div>
+            </button>
+
+            <div class="vs-orb">VS</div>
+
+            <button type="button" class="choice-card" id="choice-1" data-choice="1">
+              <span class="choice-kbd">B / →</span>
+              <span class="choice-emoji" id="choice-1-emoji"></span>
+              <span class="choice-label" id="choice-1-label"></span>
+              <span class="choice-tag" id="choice-1-tag"></span>
+              <div class="choice-picks" id="choice-1-picks"></div>
+            </button>
+          </div>
+
+          <div id="quiz-reveal-slot"></div>
+
+          <div class="quiz-footer" id="quiz-free-footer" style="display:none;">
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-free-prev">← 上一题</button>
+            <span class="field-hint">快捷键：A / ← 选左，D / → 选右</span>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-free-next" style="display:none;">下一题 →</button>
+          </div>
+        </div>
+
+        <div id="quiz-waiting-partner-stage" class="waiting-finish-box" style="display:none;">
+          <div style="font-size:48px; margin-bottom:10px;">⏳</div>
+          <h3 style="margin:0 0 8px; font-size:22px; font-weight:900;">你已全部答完！</h3>
+          <p style="margin:0; font-size:14px; color:var(--ink-muted);" id="waiting-partner-text"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Report View -->
+    <section id="view-report" class="view">
+      <div class="card report-hero">
+        <div class="score-ring-wrap">
+          <svg viewBox="0 0 160 160" aria-hidden="true">
+            <defs>
+              <linearGradient id="scoreGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#ff7452" />
+                <stop offset="55%" stop-color="#c850c0" />
+                <stop offset="100%" stop-color="#7a5af8" />
+              </linearGradient>
+            </defs>
+            <circle cx="80" cy="80" r="66" fill="none" stroke="#f0ebe3" stroke-width="14" />
+            <circle id="score-ring-arc" cx="80" cy="80" r="66" fill="none" stroke="url(#scoreGrad)" stroke-width="14" stroke-linecap="round" stroke-dasharray="414.69" stroke-dashoffset="414.69" />
+          </svg>
+          <div class="score-ring-center">
+            <span class="score-num" id="report-score">0%</span>
+            <span class="score-sub-count" id="report-same-ratio">0 / 0 题相同</span>
+          </div>
+        </div>
+
+        <div>
+          <div class="pair-line" id="report-pair"></div>
+          <h2 class="tier-title" id="report-tier-title"></h2>
+          <p class="tier-subtitle" id="report-tier-sub"></p>
+          <p class="narrative-text" id="report-narrative"></p>
+          <div class="advice-pill" id="report-advice"></div>
+        </div>
+      </div>
+
+      <div class="kpi-strip" id="report-kpis"></div>
+
+      <div class="report-grid">
+        <section class="card card-compact" style="display:flex; flex-direction:column; align-items:center;">
+          <h3 class="section-heading" style="width:100%;">🕸️ 6 维一致率雷达</h3>
+          <div id="report-radar-slot" style="width:100%; display:flex; justify-content:center;"></div>
+        </section>
+
+        <section class="card card-compact">
+          <h3 class="section-heading">📊 各维度选一样统计</h3>
+          <div class="dim-bars" id="report-dim-bars"></div>
+        </section>
+      </div>
+
+      <div class="highlights-grid">
+        <section class="card card-compact">
+          <h3 class="section-heading">💚 选得一模一样</h3>
+          <div id="report-same-highlights"></div>
+        </section>
+
+        <section class="card card-compact">
+          <h3 class="section-heading">⚡ 居然完全相反</h3>
+          <div id="report-diff-highlights"></div>
+        </section>
+      </div>
+
+      <section class="card card-compact details-card">
+        <div class="section-heading">
+          <span>📝 全部二选一逐题对比</span>
+          <span class="field-hint" id="details-count-label"></span>
+        </div>
+        <div class="filter-bar" id="details-filter-bar"></div>
+        <div class="detail-list" id="report-detail-list"></div>
+      </section>
+
+      <div class="report-actions">
+        <button type="button" class="btn btn-primary" id="btn-export-poster">🖼️ 保存高清长图战报 (PNG)</button>
+        <button type="button" class="btn btn-accent" id="btn-copy-report">📋 复制文字战报</button>
+        <button type="button" class="btn btn-secondary" id="btn-rematch">🔄 原房间再来一局</button>
+        <button type="button" class="btn btn-ghost" id="btn-back-lobby">🏠 返回大厅</button>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/shared/questions.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

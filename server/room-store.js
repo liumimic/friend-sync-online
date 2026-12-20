@@ -117,7 +117,7 @@ class RoomStore {
       id = Array.from({ length: 6 }, () => alphabet[crypto.randomInt(alphabet.length)]).join('');
     } while (this.rooms.has(id));
     const room = { id, pace, countMode, questions, host, guest: null, status: 'waiting',
-      index: 0, revealed: false, report: null, updated: Date.now() };
+      index: 0, revealed: false, report: null, revision: 1, updated: Date.now() };
     this.rooms.set(id, room);
     return { roomId: id, playerId: 'host', token: host.token, state: this.view(room, host) };
   }
@@ -217,7 +217,7 @@ class RoomStore {
     const i = sync ? room.index : (unanswered < 0 ? room.questions.length - 1 : unanswered);
     const visible = sync ? room.revealed : room.status === 'finished';
     return {
-      roomId: room.id, status: room.status, pace: room.pace, countMode: room.countMode,
+      roomId: room.id, revision: room.revision, status: room.status, pace: room.pace, countMode: room.countMode,
       questionIds: room.questions.map(q => q.id), totalQuestions: room.questions.length,
       currentIndex: i, currentRevealed: room.revealed,
       isSame: room.revealed ? me.answers[i] === p.answers[i] : null,
@@ -254,6 +254,7 @@ class RoomStore {
   }
 
   broadcast(room) {
+    room.revision++;
     for (const p of [room.host, room.guest]) {
       if (!p || !p.streams.size) continue;
       const state = this.view(room, p);
