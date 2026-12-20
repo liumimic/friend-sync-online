@@ -35,6 +35,8 @@
     eventSource: null,
     submitting: false,
     reportRenderedKey: '',
+    revealRenderedKey: '',
+    lastRenderedIndex: -1,
     freeAdvanceTimer: null,
   };
 
@@ -181,6 +183,8 @@
     ui.roomState = null;
     ui.freeCursor = 0;
     ui.reportRenderedKey = '';
+    ui.revealRenderedKey = '';
+    ui.lastRenderedIndex = -1;
     if (resetUrl && window.location.search) {
       history.replaceState(null, '', window.location.pathname);
     }
@@ -420,32 +424,50 @@
       }
     });
 
+    // Clear leftover focus ring when advancing to a new question
+    if (ui.lastRenderedIndex !== qIdx) {
+      ui.lastRenderedIndex = qIdx;
+      if (document.activeElement && document.activeElement.classList && document.activeElement.classList.contains('choice-card')) {
+        document.activeElement.blur();
+      }
+    }
+
     // Reveal slot (sync mode) vs footer (free mode)
     const revealSlot = $('quiz-reveal-slot');
-    clear(revealSlot);
+    const revealKey = isSync
+      ? ('sync:' + st.currentIndex + ':' + revealed + ':' + myChoice + ':' + partnerChoice + ':' + st.totalQuestions)
+      : 'free';
 
     if (isSync) {
       $('quiz-free-footer').style.display = 'none';
-      if (revealed) {
-        const bar = el('div', 'reveal-bar ' + (isSame ? 'is-same' : 'is-diff'));
-        const msg = isSame
-          ? '✨ 默契命中！你和 ' + partner.name + ' 选得一模一样！'
-          : '⚡ 灵魂分歧！一个选了「' + q.options[myChoice].tag + '」，一个选了「' + q.options[partnerChoice].tag + '」';
-        bar.appendChild(el('span', 'reveal-title', msg));
+      if (ui.revealRenderedKey !== revealKey) {
+        ui.revealRenderedKey = revealKey;
+        clear(revealSlot);
+        if (revealed) {
+          const bar = el('div', 'reveal-bar ' + (isSame ? 'is-same' : 'is-diff'));
+          const msg = isSame
+            ? '✨ 默契命中！你和 ' + partner.name + ' 选得一模一样！'
+            : '⚡ 灵魂分歧！一个选了「' + q.options[myChoice].tag + '」，一个选了「' + q.options[partnerChoice].tag + '」';
+          bar.appendChild(el('span', 'reveal-title', msg));
 
-        const isLast = st.currentIndex === st.totalQuestions - 1;
-        const nextBtn = el('button', 'btn ' + (isLast ? 'btn-primary' : 'btn-accent') + ' btn-sm', isLast ? '揭晓完整默契报告 🎉' : '下一题 →');
-        nextBtn.type = 'button';
-        nextBtn.id = 'btn-sync-next';
-        nextBtn.addEventListener('click', handleSyncNext);
-        bar.appendChild(nextBtn);
-        revealSlot.appendChild(bar);
-      } else if (myChoice !== null) {
-        const bar = el('div', 'reveal-bar is-waiting');
-        bar.appendChild(el('span', '', '✓ 你已锁定选择，等待 ' + (partner ? partner.name : '好友') + ' 做出决定…（双方选完即刻揭晓）'));
-        revealSlot.appendChild(bar);
+          const isLast = st.currentIndex === st.totalQuestions - 1;
+          const nextBtn = el('button', 'btn ' + (isLast ? 'btn-primary' : 'btn-accent') + ' btn-sm', isLast ? '揭晓完整默契报告 🎉' : '下一题 →');
+          nextBtn.type = 'button';
+          nextBtn.id = 'btn-sync-next';
+          nextBtn.dataset.action = 'sync-next';
+          bar.appendChild(nextBtn);
+          revealSlot.appendChild(bar);
+        } else if (myChoice !== null) {
+          const bar = el('div', 'reveal-bar is-waiting');
+          bar.appendChild(el('span', '', '✓ 你已锁定选择，等待 ' + (partner ? partner.name : '好友') + ' 做出决定…（双方选完即刻揭晓）'));
+          revealSlot.appendChild(bar);
+        }
       }
     } else {
+      if (ui.revealRenderedKey !== 'free') {
+        ui.revealRenderedKey = 'free';
+        clear(revealSlot);
+      }
       $('quiz-free-footer').style.display = 'flex';
       $('btn-free-prev').disabled = qIdx === 0;
       const nextBtn = $('btn-free-next');
@@ -1055,6 +1077,11 @@
 
     $('choice-0').addEventListener('click', () => handleChoose(0));
     $('choice-1').addEventListener('click', () => handleChoose(1));
+
+    $('quiz-reveal-slot').addEventListener('click', e => {
+      const btn = e.target && e.target.closest ? e.target.closest('[data-action="sync-next"]') : null;
+      if (btn) handleSyncNext();
+    });
 
     $('btn-free-prev').addEventListener('click', () => {
       clearTimeout(ui.freeAdvanceTimer);
